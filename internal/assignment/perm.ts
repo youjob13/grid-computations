@@ -1,4 +1,4 @@
-export function totalPartialPerms(x: number, y: number): number {
+export function getTotalCombinations(x: number, y: number): number {
   let result = 1;
   for (let i = x; i > x - y; i -= 1) {
     result *= i;

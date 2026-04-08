@@ -4,7 +4,7 @@ import path from "path";
 
 import express from "express";
 
-import { totalPartialPerms } from "../internal/assignment/perm";
+import { getTotalCombinations } from "../internal/assignment/perm";
 import { Dispatcher } from "../internal/broker/broker";
 import {
   AssignmentResultPayload,
@@ -19,7 +19,13 @@ interface SolveRequestBody {
   taxi_positions: number[];
   passenger_pickups: number[];
   passenger_dropoffs: number[];
-  size_limiter: number;
+  size_limiter?: number;
+}
+
+function calcTaskCount(totalCombinations: number, targetPermsPerTask = 100): number {
+  const estimated = Math.ceil(totalCombinations / targetPermsPerTask);
+  const bounded = Math.max(1, estimated);
+  return Math.min(bounded, totalCombinations);
 }
 
 function getFlag(name: string, fallback: string): string {
@@ -180,26 +186,19 @@ async function main(): Promise<void> {
     const numTaxis = normalized.taxi_positions.length;
     const numPass = normalized.passenger_pickups.length;
 
-    const totalPerms = totalPartialPerms(numTaxis, numPass);
+    const totalCombinations = getTotalCombinations(numTaxis, numPass);
 
-    let sizeLimiter = normalized.size_limiter;
-    if (!Number.isFinite(sizeLimiter) || sizeLimiter <= 0) {
-      sizeLimiter = 1;
-    }
-    if (sizeLimiter > totalPerms) {
-      sizeLimiter = totalPerms;
-    }
-
-    const chunkSize = Math.floor(totalPerms / sizeLimiter);
-    const results = new Array<AssignmentResultPayload>(sizeLimiter);
+    const taskCount = calcTaskCount(totalCombinations, normalized.size_limiter);
+    const chunkSize = Math.floor(totalCombinations / taskCount);
+    const results = new Array<AssignmentResultPayload>(taskCount);
 
     try {
       await Promise.all(
-        Array.from({ length: sizeLimiter }, async (_v, idx) => {
+        Array.from({ length: taskCount }, async (_v, idx) => {
           const rangeStart = idx * chunkSize;
           let rangeEnd = rangeStart + chunkSize;
-          if (idx === sizeLimiter - 1) {
-            rangeEnd = totalPerms;
+          if (idx === taskCount - 1) {
+            rangeEnd = totalCombinations;
           }
 
           const task: AssignmentTaskPayload = {
@@ -260,9 +259,9 @@ async function main(): Promise<void> {
       total_cost: bestCost,
       assignments: details,
       cost_matrix: best.cost_matrix,
-      total_perms: totalPerms,
+      total_combinations: totalCombinations,
       duration_ms: Date.now() - start,
-      workers_used: sizeLimiter,
+      workers_used: taskCount,
     });
   });
 
