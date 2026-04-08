@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Грид-вычисления: Таксисты и пассажиры</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+            color: #1a73e8;
+            font-size: 24px
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 28px
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .12)
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #1a73e8;
+            border-bottom: 2px solid #e8eaed;
+            padding-bottom: 8px
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+            max-width: 200px
+        }
+
+        .matrix-table {
+            border-collapse: collapse;
+            margin: 10px 0
+        }
+
+        .matrix-table td,
+        .matrix-table th {
+            border: 1px solid #ddd;
+            padding: 4px;
+            text-align: center
+        }
+
+        .matrix-table input {
+            width: 50px;
+            text-align: center;
+            border: none;
+            padding: 4px;
+            font-size: 13px
+        }
+
+        .matrix-table th {
+            background: #f8f9fa;
+            font-size: 12px;
+            min-width: 40px
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 8px;
+            margin-top: 8px;
+            transition: background .15s
+        }
+
+        .btn-primary {
+            background: #1a73e8;
+            color: #fff
+        }
+
+        .btn-primary:hover {
+            background: #1557b0
+        }
+
+        .btn-secondary {
+            background: #e8eaed;
+            color: #333
+        }
+
+        .btn-secondary:hover {
+            background: #d2d5d9
+        }
+
+        .btn-success {
+            background: #34a853;
+            color: #fff;
+            font-size: 18px;
+            padding: 12px 32px
+        }
+
+        .btn-success:hover {
+            background: #2d8f47
+        }
+
+        .btn-success:disabled {
+            background: #a5d6a7;
+            cursor: not-allowed
+        }
+
+        .btn-danger {
+            background: #ea4335;
+            color: #fff
+        }
+
+        .inline-inputs {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .passenger-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 4px
+        }
+
+        .passenger-row label {
+            display: inline;
+            margin: 0;
+            font-weight: 400
+        }
+
+        .passenger-row input {
+            max-width: 80px
+        }
+
+        .result-card {
+            background: #e8f5e9;
+            border: 2px solid #34a853
+        }
+
+        .total-cost {
+            font-size: 36px;
+            font-weight: bold;
+            color: #34a853;
+            text-align: center;
+            margin: 16px 0
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0
+        }
+
+        .result-table th,
+        .result-table td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: center
+        }
+
+        .result-table th {
+            background: #f8f9fa
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 16px
+        }
+
+        .stat {
+            text-align: center
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a73e8
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .error {
+            color: #ea4335;
+            font-weight: 500
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e8eaed;
+            border-top: 4px solid #1a73e8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .cost-matrix-table {
+            width: auto;
+            border-collapse: collapse;
+            margin: 16px 0
+        }
+
+        .cost-matrix-table th,
+        .cost-matrix-table td {
+            border: 1px solid #ddd;
+            padding: 6px 10px;
+            text-align: center;
+            font-size: 13px
+        }
+
+        .cost-matrix-table th {
+            background: #f8f9fa
+        }
+
+        .highlight-cell {
+            background: #c8e6c9 !important
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Распределённые грид-вычисления</h1>
+        <p class="subtitle">Задача о таксистах и пассажирах &mdash; минимизация суммарной стоимости пути</p>
+
+        <!-- 1. Graph -->
+        <div class="card">
+            <h2>1. Граф города (матрица смежности)</h2>
+            <p style="font-size:13px;color:#666;margin-bottom:12px">Вес ребра &gt; 0 &mdash; стоимость дороги. 0 &mdash;
+                нет прямого пути. Граф неориентированный (симметричная матрица).</p>
+            <div class="inline-inputs">
+                <label style="margin:0">Городов: <input type="number" id="numCities" value="5" min="2" max="20"></label>
+                <button class="btn btn-primary" onclick="generateMatrix()">Создать</button>
+                <button class="btn btn-secondary" onclick="generateRandom()">Случайный</button>
+                <button class="btn btn-secondary" onclick="loadExample()">Пример</button>
+            </div>
+            <div id="matrixContainer" style="overflow-x:auto;margin-top:12px"></div>
+        </div>
+
+        <!-- 2. Taxis -->
+        <div class="card">
+            <h2>2. Позиции таксистов</h2>
+            <p style="font-size:13px;color:#666;margin-bottom:8px">Номера городов через запятую (нумерация с 1)</p>
+            <input type="text" id="taxiPositions" placeholder="1, 3, 5" style="max-width:400px">
+        </div>
+
+        <!-- 3. Passengers -->
+        <div class="card">
+            <h2>3. Пассажиры</h2>
+            <p style="font-size:13px;color:#666;margin-bottom:8px">Точка подбора и точка назначения (нумерация с 1)</p>
+            <div id="passengersContainer"></div>
+            <button class="btn btn-secondary" onclick="addPassenger()">+ Добавить пассажира</button>
+        </div>
+
+        <!-- 4. Settings -->
+        <div class="card">
+            <h2>4. Параметры грид-вычислений</h2>
+            <label>Количество воркеров (подзадач): <input type="number" id="sizeLimiter" value="3" min="1"
+                    max="50"></label>
+        </div>
+
+        <!-- Solve -->
+        <div style="text-align:center;margin:20px 0">
+            <button class="btn btn-success" onclick="solve()" id="solveBtn">Решить задачу</button>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="card hidden">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top:12px">Задачи отправлены воркерам через Kafka&hellip;</p>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div id="errorDiv" class="card hidden" style="border:2px solid #ea4335;background:#fce8e6">
+            <p id="errorText" class="error"></p>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="card result-card hidden">
+            <h2 style="color:#34a853;border-color:#34a853">Результаты</h2>
+            <div class="total-cost" id="totalCost"></div>
+            <p style="text-align:center;color:#666">Минимальная суммарная стоимость пути</p>
+
+            <h3 style="margin-top:20px;margin-bottom:8px">Назначения</h3>
+            <table class="result-table" id="assignmentTable">
+                <thead>
+                    <tr>
+                        <th>Пассажир</th>
+                        <th>Такси</th>
+                        <th>Город такси</th>
+                        <th>Подбор</th>
+                        <th>Назначение</th>
+                        <th>До подбора</th>
+                        <th>Доставка</th>
+                        <th>Итого</th>
+                    </tr>
+                </thead>
+                <tbody id="assignmentBody"></tbody>
+            </table>
+
+            <h3 style="margin-top:20px;margin-bottom:8px">Матрица стоимости (Такси &times; Пассажир)</h3>
+            <div id="costMatrixContainer" style="overflow-x:auto"></div>
+
+            <div class="stats" id="statsDiv">
+                <div class="stat">
+                    <div class="stat-value" id="statPerms"></div>
+                    <div class="stat-label">Перестановок</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="statWorkers"></div>
+                    <div class="stat-label">Воркеров</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="statTime"></div>
+                    <div class="stat-label">Время (мс)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let numCities = 0;
+
+        function generateMatrix() {
+            const n = parseInt(document.getElementById('numCities').value);
+            if (n < 2 || n > 20) { alert('Количество городов: от 2 до 20'); return; }
+            numCities = n;
+            renderMatrix(Array.from({ length: n }, () => Array(n).fill(0)));
+        }
+
+        function renderMatrix(matrix) {
+            const n = matrix.length;
+            numCities = n;
+            document.getElementById('numCities').value = n;
+            let html = '<table class="matrix-table"><tr><th></th>';
+            for (let j = 0; j < n; j++) html += '<th>' + (j + 1) + '</th>';
+            html += '</tr>';
+            for (let i = 0; i < n; i++) {
+                html += '<tr><th>' + (i + 1) + '</th>';
+                for (let j = 0; j < n; j++) {
+                    const val = matrix[i][j];
+                    const dis = i === j ? 'disabled style="background:#eee"' : '';
+                    html += '<td><input type="number" id="m_' + i + '_' + j + '" value="' + val + '" min="0" ' + dis + ' onchange="syncCell(' + i + ',' + j + ',this.value)"></td>';
+                }
+                html += '</tr>';
+            }
+            html += '</table>';
+            document.getElementById('matrixContainer').innerHTML = html;
+        }
+
+        function syncCell(i, j, val) {
+            const other = document.getElementById('m_' + j + '_' + i);
+            if (other && i !== j) other.value = val;
+        }
+
+        function generateRandom() {
+            const n = parseInt(document.getElementById('numCities').value);
+            if (n < 2 || n > 20) { alert('От 2 до 20'); return; }
+            const m = Array.from({ length: n }, () => Array(n).fill(0));
+            // spanning tree
+            const ord = Array.from({ length: n }, (_, i) => i);
+            for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[ord[i], ord[j]] = [ord[j], ord[i]]; }
+            for (let k = 0; k < n - 1; k++) {
+                const w = Math.floor(Math.random() * 15) + 1;
+                m[ord[k]][ord[k + 1]] = w; m[ord[k + 1]][ord[k]] = w;
+            }
+            for (let i = 0; i < n; i++)
+                for (let j = i + 1; j < n; j++)
+                    if (m[i][j] === 0 && Math.random() < 0.4) {
+                        const w = Math.floor(Math.random() * 20) + 1;
+                        m[i][j] = w; m[j][i] = w;
+                    }
+            renderMatrix(m);
+        }
+
+        function loadExample() {
+            renderMatrix([
+                [0, 3, 0, 7, 0],
+                [3, 0, 4, 2, 0],
+                [0, 4, 0, 5, 6],
+                [7, 2, 5, 0, 3],
+                [0, 0, 6, 3, 0]
+            ]);
+            document.getElementById('taxiPositions').value = '1, 3, 5';
+            document.getElementById('passengersContainer').innerHTML = '';
+            addPassengerWith(2, 4);
+            addPassengerWith(1, 5);
+            addPassengerWith(4, 3);
+            document.getElementById('sizeLimiter').value = 3;
+        }
+
+        function addPassenger() { addPassengerWith('', ''); }
+
+        function addPassengerWith(pickup, dropoff) {
+            const c = document.getElementById('passengersContainer');
+            const idx = c.children.length + 1;
+            const d = document.createElement('div');
+            d.className = 'passenger-row';
+            d.innerHTML =
+                '<strong>П' + idx + ':</strong> ' +
+                '<label>Подбор: <input type="number" class="pass-pickup" value="' + pickup + '" min="1" max="20"></label>' +
+                '<label>Назначение: <input type="number" class="pass-dropoff" value="' + dropoff + '" min="1" max="20"></label>' +
+                '<button class="btn btn-danger" onclick="this.parentElement.remove()" style="padding:4px 8px;font-size:12px">✕</button>';
+            c.appendChild(d);
+        }
+
+        function getMatrix() {
+            const n = numCities;
+            const m = [];
+            for (let i = 0; i < n; i++) {
+                const row = [];
+                for (let j = 0; j < n; j++) {
+                    const el = document.getElementById('m_' + i + '_' + j);
+                    row.push(el ? parseFloat(el.value) || 0 : 0);
+                }
+                m.push(row);
+            }
+            return m;
+        }
+
+        async function solve() {
+            if (numCities === 0) { alert('Сначала создайте матрицу'); return; }
+
+            const matrix = getMatrix();
+            const taxiStr = document.getElementById('taxiPositions').value;
+            const taxiPos = taxiStr.split(',').map(s => parseInt(s.trim()) - 1).filter(x => !isNaN(x));
+            if (taxiPos.length === 0) { alert('Укажите позиции таксистов'); return; }
+
+            const pickups = document.querySelectorAll('.pass-pickup');
+            const dropoffs = document.querySelectorAll('.pass-dropoff');
+            if (pickups.length === 0) { alert('Добавьте пассажиров'); return; }
+
+            const passPickup = Array.from(pickups).map(el => parseInt(el.value) - 1);
+            const passDropoff = Array.from(dropoffs).map(el => parseInt(el.value) - 1);
+            if (passPickup.some(isNaN) || passDropoff.some(isNaN)) { alert('Заполните данные пассажиров'); return; }
+
+            const sizeLimiter = parseInt(document.getElementById('sizeLimiter').value) || 3;
+
+            const body = {
+                num_cities: numCities,
+                matrix: matrix,
+                taxi_positions: taxiPos,
+                passenger_pickups: passPickup,
+                passenger_dropoffs: passDropoff,
+                size_limiter: sizeLimiter
+            };
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('errorDiv').classList.add('hidden');
+            document.getElementById('solveBtn').disabled = true;
+
+            try {
+                const resp = await fetch('/api/solve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (!resp.ok) throw new Error(await resp.text());
+                showResults(await resp.json());
+            } catch (e) {
+                document.getElementById('errorDiv').classList.remove('hidden');
+                document.getElementById('errorText').textContent = 'Ошибка: ' + e.message;
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('solveBtn').disabled = false;
+            }
+        }
+
+        function showResults(data) {
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('totalCost').textContent = data.total_cost.toFixed(2);
+
+            const tbody = document.getElementById('assignmentBody');
+            tbody.innerHTML = '';
+            for (const a of data.assignments) {
+                const tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td>П' + (a.passenger_index + 1) + '</td>' +
+                    '<td>Т' + (a.taxi_index + 1) + '</td>' +
+                    '<td>' + (a.taxi_city + 1) + '</td>' +
+                    '<td>' + (a.pickup_city + 1) + '</td>' +
+                    '<td>' + (a.dropoff_city + 1) + '</td>' +
+                    '<td>' + a.pickup_cost.toFixed(2) + '</td>' +
+                    '<td>' + a.delivery_cost.toFixed(2) + '</td>' +
+                    '<td><strong>' + a.total_cost.toFixed(2) + '</strong></td>';
+                tbody.appendChild(tr);
+            }
+
+            // cost matrix
+            const cm = data.cost_matrix;
+            let html = '<table class="cost-matrix-table"><tr><th>Такси \\ Пасс</th>';
+            for (let j = 0; j < cm[0].length; j++) html += '<th>П' + (j + 1) + '</th>';
+            html += '</tr>';
+            for (let i = 0; i < cm.length; i++) {
+                html += '<tr><th>Т' + (i + 1) + '</th>';
+                for (let j = 0; j < cm[i].length; j++) {
+                    const val = cm[i][j] >= 1e14 ? '∞' : cm[i][j].toFixed(2);
+                    const cls = data.assignments.some(a => a.taxi_index === i && a.passenger_index === j) ? ' class="highlight-cell"' : '';
+                    html += '<td' + cls + '>' + val + '</td>';
+                }
+                html += '</tr>';
+            }
+            html += '</table>';
+            document.getElementById('costMatrixContainer').innerHTML = html;
+
+            document.getElementById('statPerms').textContent = data.total_perms.toLocaleString();
+            document.getElementById('statWorkers').textContent = data.workers_used;
+            document.getElementById('statTime').textContent = data.duration_ms;
+        }
+
+        window.onload = loadExample;
+    </script>
+</body>
+
+</html>

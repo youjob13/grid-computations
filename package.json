@@ -1,0 +1,23 @@
+{
+  "name": "taxi-passenger-grid",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "manager": "npm run build && node dist/manager/main.js",
+    "worker": "npm run build && node dist/worker/main.js",
+    "start:manager": "npm run build && node dist/manager/main.js",
+    "start:worker": "npm run build && node dist/worker/main.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.9",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.7",
+    "@types/express": "^4.17.23",
+    "@types/node": "^22.14.1",
+    "typescript": "^5.8.3"
+  }
+}
