@@ -7,5 +7,4 @@ yarn-debug.log*
 yarn-error.log*
 Dockerfile*
 docker-compose.yaml
-kafka/data
 rabbitmq/data
